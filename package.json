@@ -15,6 +15,7 @@
     "scripts",
     "cordis.patch.yml",
     "README.md",
+    "PRIVACY.md",
     "LICENSE"
   ],
   "scripts": {

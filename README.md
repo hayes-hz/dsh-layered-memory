@@ -157,6 +157,8 @@ node tests/smoke.mjs
 
 冒烟测试用假 ctx 验证存储、注入渲染、工具契约和配置校验，不需要 DSH 运行时。
 
-## License
+## 许可与数据
 
-MIT
+代码以 MIT 许可发布，详见 [LICENSE](LICENSE)。
+
+插件不联网、不上传、不收集任何数据，所有记忆都是你本机的 Markdown 文件。读取范围、写入范围与路径边界写在 [PRIVACY.md](PRIVACY.md) 里。
