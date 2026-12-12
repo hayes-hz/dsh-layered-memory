@@ -121,6 +121,35 @@ apply(fakeCtx, { rootDir: join(root, 'mem') })
 check('注册三个工具', () => {
   assert.deepEqual(tools.map((t) => t.name).sort(), ['memory_read', 'memory_search', 'memory_write'])
 })
+// 复刻 DSH 的校验条件：output 必须是对象、render 必须是函数
+// （缺了会抛 `tool "x" must declare output { schema, render, presentationMeta? }`）
+check('每个工具都声明了合法的 output 契约', () => {
+  for (const tool of tools) {
+    assert.equal(typeof tool.output, 'object', `${tool.name} 缺 output`)
+    assert.notEqual(tool.output, null, `${tool.name} output 为 null`)
+    assert.equal(typeof tool.output.render, 'function', `${tool.name} 的 output.render 不是函数`)
+    assert.equal(typeof tool.output.schema, 'object', `${tool.name} 的 output.schema 缺失`)
+    if (tool.output.presentationMeta !== undefined) {
+      assert.equal(typeof tool.output.presentationMeta, 'function')
+    }
+    const rendered = tool.output.render({}, { ok: true, message: 'm', text: 't' })
+    assert.ok(Array.isArray(rendered), `${tool.name} 的 render 必须返回数组`)
+    assert.equal(rendered[0].type, 'text')
+    assert.equal(rendered[0].text, 't')
+  }
+})
+check('output.schema 锁死三个字段且全部必填', () => {
+  for (const tool of tools) {
+    const schema = tool.output.schema
+    assert.equal(schema.additionalProperties, false)
+    assert.deepEqual(Object.keys(schema.properties).sort(), ['message', 'ok', 'text'])
+    assert.deepEqual([...schema.required].sort(), ['message', 'ok', 'text'])
+  }
+})
+check('render 在 text 为空时回退到 message', () => {
+  const rendered = tools[0].output.render({}, { ok: false, message: '失败了', text: '' })
+  assert.equal(rendered[0].text, '失败了')
+})
 check('快照注册名为 memory-layers:snapshot', () => {
   assert.equal(snapshot.name, 'memory-layers:snapshot')
 })
@@ -138,6 +167,7 @@ await (async () => {
   check('memory_write 写项目记忆', async () => {
     const r = await writeTool.execute({ scope: 'project', content: '- 端口 9471 已被占用' }, execA)
     assert.equal(r.ok, true)
+    assert.match(r.message, /已写入 project/)
     assert.match(store.read(store.projectFile(wsA)), /9471 已被占用/)
   })
   check('memory_write 写日志带时间戳', async () => {
@@ -156,16 +186,33 @@ await (async () => {
   check('memory_read 返回三层内容', async () => {
     const r = await readTool.execute({ scope: 'all', days: 2 }, execA)
     assert.match(r.text, /全局记忆/)
-    assert.match(r.text, /统计：/)
+    assert.match(r.message, /日志 \d+ 天/)
   })
   check('memory_search 无命中时给空结果', async () => {
     const r = await searchTool.execute({ query: '绝对不存在的词zzz' }, execA)
-    assert.equal(r.count, 0)
+    assert.equal(r.ok, true)
+    assert.match(r.message, /没有命中/)
+    assert.equal(r.text, '')
   })
   check('memory_search 有命中时列出行号', async () => {
     const r = await searchTool.execute({ query: '9471' }, execA)
-    assert.ok(r.count >= 1)
+    assert.match(r.message, /命中 \d+ 条/)
     assert.match(r.text, /project\/MEMORY\.md:/)
+  })
+  check('所有返回值都能通过 output.schema 的形状检查', async () => {
+    const results = [
+      await readTool.execute({ scope: 'all' }, execA),
+      await writeTool.execute({ scope: 'project', content: '- 形状校验' }, execA),
+      await writeTool.execute({ scope: 'project', content: '  ' }, execA),
+      await searchTool.execute({ query: '9471' }, execA),
+      await searchTool.execute({ query: '' }, execA),
+    ]
+    for (const r of results) {
+      assert.deepEqual(Object.keys(r).sort(), ['message', 'ok', 'text'], `多余或缺失字段: ${Object.keys(r)}`)
+      assert.equal(typeof r.ok, 'boolean')
+      assert.equal(typeof r.message, 'string')
+      assert.equal(typeof r.text, 'string')
+    }
   })
 })()
 
