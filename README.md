@@ -18,7 +18,7 @@ DeepSeek Harness 的双层记忆插件。全局记忆跨项目共享，项目记
 
 ## 安装
 
-### 方式一：桌面端插件页（推荐）
+### 方式一：桌面端插件页（desktop profile 只能这样装）
 
 DSH 桌面应用 → 插件 → 添加插件 → 安装第三方插件，粘贴仓库地址：
 
@@ -26,23 +26,33 @@ DSH 桌面应用 → 插件 → 添加插件 → 安装第三方插件，粘贴�
 https://github.com/huerz/dsh-memory-layers
 ```
 
-安装后完全退出应用再重开，新开一个会话让模型调用 `memory_read` 确认工具已注册。
+私有仓库需要本机已有 GitHub 凭据（Git Credential Manager 里存过即可）。装不上时改用下面的本地目录方式。
 
-### 方式二：命令行
+### 方式二：本地目录（最稳，绕开认证）
 
-`dsh plugin add` 只透传 pnpm，不会维护 `dsh.profile.bundles`，所以要跑仓库自带的脚本：
+同一条「安装第三方插件」入口，选择本地目录，填：
+
+```
+D:\Projects\dsh-memory-layers
+```
+
+### 方式三：命令行（仅限 web / tui 等 CLI 管理的 profile）
+
+`desktop` profile 由 Electron 独占，CLI 会拒绝操作，必须用方式一或二。其它 profile：
 
 ```bash
 git clone https://github.com/huerz/dsh-memory-layers
 cd dsh-memory-layers
-node scripts/install.mjs --profile desktop
+node scripts/install.mjs --profile web
 ```
 
-它会执行 `dsh plugin --profile desktop add file:<本仓库>`，再把 `dsh-memory-layers` 登记进该 profile 的 `dsh.profile.bundles`。装到别的 profile 用 `--profile web`。卸载：
+脚本会执行 `dsh plugin --profile web add file:<本仓库>`，再把 `dsh-memory-layers` 登记进该 profile 的 `dsh.profile.bundles`。卸载：
 
 ```bash
-node scripts/install.mjs --profile desktop --remove
+node scripts/install.mjs --profile web --remove
 ```
+
+安装完成后完全退出 DSH 再重开，新开一个会话让模型调用 `memory_read` 确认工具已注册。
 
 ## 工具
 

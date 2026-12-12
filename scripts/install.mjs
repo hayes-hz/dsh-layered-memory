@@ -10,7 +10,7 @@
  *   node scripts/install.mjs --remove
  */
 
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -21,7 +21,7 @@ const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 function parseArgs(argv) {
-  const out = { profile: 'desktop', source: null, remove: false }
+  const out = { profile: 'web', source: null, remove: false }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--profile') out.profile = argv[++i]
@@ -35,8 +35,17 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2))
 if (args.help) {
   console.log(`用法:
-  node scripts/install.mjs [--profile desktop] [--source <git-url|path>] [--remove]`)
+  node scripts/install.mjs [--profile web] [--source <git-url|path>] [--remove]
+
+注意：desktop profile 由 DSH 桌面应用独占管理，CLI 无法操作，
+请改用「插件 → 添加插件 → 安装第三方插件 → 本地目录」。`)
   process.exit(0)
+}
+
+if (args.profile === 'desktop') {
+  console.error(`desktop profile 由 DSH 桌面应用独占管理，CLI 会被拒绝。`)
+  console.error(`请改用桌面端：插件 → 添加插件 → 安装第三方插件 → 本地目录，填 ${resolve(HERE, '..')}`)
+  process.exit(1)
 }
 
 const profileDir = join(DSH_HOME, 'profiles', args.profile)
@@ -56,9 +65,12 @@ function listProfiles() {
     .map((entry) => entry.name)
 }
 
+/** 拼一条 shell 命令；含空格或引号的参数单独加引号，避免 cmd.exe 拆词。 */
 function run(cmd, cmdArgs) {
-  console.log(`> ${cmd} ${cmdArgs.join(' ')}`)
-  execFileSync(cmd, cmdArgs, { cwd: profileDir, stdio: 'inherit', shell: process.platform === 'win32' })
+  const quote = (value) => (/[\s"]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value)
+  const line = [cmd, ...cmdArgs].map(quote).join(' ')
+  console.log(`> ${line}`)
+  execSync(line, { cwd: profileDir, stdio: 'inherit' })
 }
 
 /** 读写 profile package.json 的 dsh.profile.bundles。 */
