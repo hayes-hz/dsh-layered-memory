@@ -1,0 +1,134 @@
+# dsh-memory-layers
+
+DeepSeek Harness 的双层记忆插件。全局记忆跨项目共享，项目记忆按工作区隔离，会话一开始就自动注入，不用模型自己去翻文件。
+
+零运行时依赖，只用 Node 内置模块。
+
+## 它做什么
+
+| 层 | 位置 | 内容 | 写入方式 |
+|---|---|---|---|
+| 全局 | `<root>/MEMORY.md` | 用户偏好、机器环境、跨项目约定 | `memory_write scope=global` |
+| 项目 | `<root>/projects/<key>/MEMORY.md` | 架构决策、踩坑结论、项目规矩 | `memory_write scope=project` |
+| 日志 | `<root>/projects/<key>/YYYY-MM-DD.md` | 当天做了什么、验证结果 | `memory_write scope=daily` |
+
+`<root>` 默认 `~/.dsh/memory-layers`（跟随 `DSH_HOME`）。
+
+三层内容在会话开始时由 `systemPrompt.context` 拼成一段快照注入。DSH 只在渲染文本变化时重新追加，所以稳定前缀的 prompt 缓存不会被打断。
+
+## 安装
+
+### 方式一：桌面端插件页（推荐）
+
+DSH 桌面应用 → 插件 → 添加插件 → 安装第三方插件，粘贴仓库地址：
+
+```
+https://github.com/huerz/dsh-memory-layers
+```
+
+安装后完全退出应用再重开，新开一个会话让模型调用 `memory_read` 确认工具已注册。
+
+### 方式二：命令行
+
+`dsh plugin add` 只透传 pnpm，不会维护 `dsh.profile.bundles`，所以要跑仓库自带的脚本：
+
+```bash
+git clone https://github.com/huerz/dsh-memory-layers
+cd dsh-memory-layers
+node scripts/install.mjs --profile desktop
+```
+
+它会执行 `dsh plugin --profile desktop add file:<本仓库>`，再把 `dsh-memory-layers` 登记进该 profile 的 `dsh.profile.bundles`。装到别的 profile 用 `--profile web`。卸载：
+
+```bash
+node scripts/install.mjs --profile desktop --remove
+```
+
+## 工具
+
+### `memory_read`
+
+| 参数 | 说明 |
+|---|---|
+| `scope` | `all`（默认）/ `global` / `project` / `daily` |
+| `days` | 读最近几天日志，默认 3 |
+
+### `memory_write`
+
+| 参数 | 说明 |
+|---|---|
+| `scope` | `global` / `project` / `daily`，必填 |
+| `content` | 正文，必填 |
+| `mode` | `append`（默认）/ `replace` |
+
+日志层会自动给每行加 `- HH:MM` 时间戳。追加时若正文已完整存在于文件中，会跳过（`dedupeAppend` 控制）。
+
+### `memory_search`
+
+| 参数 | 说明 |
+|---|---|
+| `query` | 关键词，大小写不敏感，必填 |
+| `scope` | `all`（默认）/ `global` / `project` / `daily` |
+| `limit` | 最多返回条数，默认 20 |
+
+返回带文件名和行号的命中列表。
+
+## 工作区识别
+
+项目桶的目录名是 `<工作区目录名>-<绝对路径 sha1 前 8 位>`，例如 `workbuddy-test-f58042a8`。
+
+为什么不用纯目录名：`D:\a\app` 和 `D:\b\app` 会撞进同一个桶。加 hash 后互不可见，同一路径的 `D:\` 与 `d:/` 写法归一化后仍指向同一桶（Windows 路径整体小写归一）。
+
+**副作用**：同一个项目在两处 clone，会被当成两个工作区，项目记忆不共享。需要共享时把项目放在固定路径。
+
+每个项目目录里有 `.workspace.json` 记录原始路径，方便人工核对。
+
+## 配置
+
+写进 profile 的 `cordis.patch.yml`，覆盖插件条目的 `config`：
+
+```yaml
+- id: dsh-memory-layers
+  config:
+    dailyDays: 3
+    maxGlobalChars: 6000
+```
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `rootDir` | `null` | 记忆根目录，null 用 `<DSH_HOME>/memory-layers` |
+| `inject` | `true` | 是否注入 system prompt |
+| `injectOrder` | `20` | 注入顺序，数字越大越靠近对话尾部 |
+| `maxGlobalChars` | `4000` | 全局记忆注入上限 |
+| `maxProjectChars` | `3000` | 项目记忆注入上限 |
+| `maxDailyChars` | `1200` | 单日日志注入上限 |
+| `dailyDays` | `2` | 注入最近几天日志 |
+| `toolPrefix` | `''` | 工具名前缀，非空则变成 `ml_memory_read` |
+| `dedupeAppend` | `true` | 追加时对相同内容去重 |
+| `guidance` | `true` | 注入块是否附带行为准则 |
+
+超过上限的内容会保留开头并注明剩余字数，引导模型调 `memory_read` 取全文。
+
+## 和 memory-evolve 的关系
+
+可以共存。两者工具名不同（本插件是 `memory_*`，memory-evolve 是 `memory`），记忆目录也不同。如果同时启用，建议只让其中一个注入 system prompt，避免重复占 token：
+
+```yaml
+- id: dsh-memory-layers
+  config:
+    inject: false
+```
+
+此时仍可用三个工具手动读写。
+
+## 开发
+
+```bash
+node tests/smoke.mjs
+```
+
+冒烟测试用假 ctx 验证存储、注入渲染、工具契约和配置校验，不需要 DSH 运行时。
+
+## License
+
+MIT

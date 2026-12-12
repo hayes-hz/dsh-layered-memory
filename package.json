@@ -1,0 +1,43 @@
+{
+  "name": "dsh-memory-layers",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 双层记忆插件：全局记忆（跨项目）+ 项目记忆（含只追加日志），会话开始自动注入，配 memory_read / memory_write / memory_search 三个工具。Zero-dependency layered memory for DeepSeek Harness.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./store": "./lib/store.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "setup": "node scripts/install.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "memory",
+    "long-term-memory",
+    "agent",
+    "context"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.0"
+  }
+}
