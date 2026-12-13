@@ -1,4 +1,4 @@
-# dsh-memory-layers
+# dsh-layered-memory
 
 Layered long-term memory for DeepSeek Harness: a global `MEMORY.md`, a per-workspace `MEMORY.md`, and append-only daily logs, injected at session start so the model does not have to go looking for them.
 
@@ -65,7 +65,7 @@ DSH desktop app → Plugins → Add plugin → Install third-party plugin, then 
 DSH 桌面应用 → 插件 → 添加插件 → 安装第三方插件，粘贴仓库地址：
 
 ```
-https://github.com/huerz/dsh-memory-layers
+https://github.com/huerz/dsh-layered-memory
 ```
 
 The repository is public, so no credentials are needed. If the install fails anyway, use the local-directory option below.
@@ -80,8 +80,8 @@ Same "Install third-party plugin" entry, choose the local directory and point it
 <path to your clone>
 ```
 
-For example, the author's own working copy sits at `D:\Projects\dsh-memory-layers`.
-例如作者本机的工作副本放在 `D:\Projects\dsh-memory-layers`。
+For example, the author's own working copy sits at `D:\Projects\dsh-layered-memory`.
+例如作者本机的工作副本放在 `D:\Projects\dsh-layered-memory`。
 
 ### Option 3: command line (only for CLI-managed profiles such as `web` / `tui`) / 方式三：命令行
 
@@ -89,13 +89,13 @@ The `desktop` profile is owned by the Electron app and the CLI refuses to touch 
 `desktop` profile 由 Electron 独占，CLI 会拒绝操作，必须用方式一或二。其它 profile：
 
 ```bash
-git clone https://github.com/huerz/dsh-memory-layers
-cd dsh-memory-layers
+git clone https://github.com/huerz/dsh-layered-memory
+cd dsh-layered-memory
 node scripts/install.mjs --profile web
 ```
 
-The script runs `dsh plugin --profile web add file:<this repo>`, then registers `dsh-memory-layers` in that profile's `dsh.profile.bundles`. To remove:
-脚本会执行 `dsh plugin --profile web add file:<本仓库>`，再把 `dsh-memory-layers` 登记进该 profile 的 `dsh.profile.bundles`。卸载：
+The script runs `dsh plugin --profile web add file:<this repo>`, then registers `dsh-layered-memory` in that profile's `dsh.profile.bundles`. To remove:
+脚本会执行 `dsh plugin --profile web add file:<本仓库>`，再把 `dsh-layered-memory` 登记进该 profile 的 `dsh.profile.bundles`。卸载：
 
 ```bash
 node scripts/install.mjs --profile web --remove
@@ -176,7 +176,7 @@ Write it into the profile's `cordis.patch.yml`, overriding the plugin entry's `c
 写进 profile 的 `cordis.patch.yml`，覆盖插件条目的 `config`：
 
 ```yaml
-- id: dsh-memory-layers
+- id: dsh-layered-memory
   config:
     dailyDays: 3
     maxGlobalChars: 6000
@@ -243,7 +243,7 @@ They can coexist. Tool names differ (`memory_*` here, `memory` there) and so do 
 可以共存。两者工具名不同（本插件是 `memory_*`，memory-evolve 是 `memory`），记忆目录也不同。如果同时启用，建议只让其中一个注入 system prompt，避免重复占 token：
 
 ```yaml
-- id: dsh-memory-layers
+- id: dsh-layered-memory
   config:
     inject: false
 ```

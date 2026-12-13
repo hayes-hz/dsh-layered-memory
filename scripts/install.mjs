@@ -16,7 +16,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PKG = 'dsh-memory-layers'
+const PKG = 'dsh-layered-memory'
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 const HERE = dirname(fileURLToPath(import.meta.url))
 

@@ -1,4 +1,4 @@
-# 把 dsh-memory-layers 挂进 profile 的插件花名册。
+# 把 dsh-layered-memory 挂进 profile 的插件花名册。
 #
 # `id` 是 Loader 条目 id，必须全局唯一且不要改动：profile 的插件设置、
 # 后续 patch 覆盖都以它为目标。`name` 是 node 解析的包名，必须与
@@ -8,5 +8,5 @@
 # 自动应用，因此不要在 profile 的 cordis.patch.yml 里重复插入同一 id
 # （重复 id 会让 loader 崩溃）。
 - insert:
-    - id: dsh-memory-layers
-      name: 'dsh-memory-layers'
+    - id: dsh-layered-memory
+      name: 'dsh-layered-memory'
