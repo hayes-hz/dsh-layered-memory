@@ -137,6 +137,20 @@ node scripts/install.mjs --profile web --remove
 
 超过上限的内容会保留开头并注明剩余字数，引导模型调 `memory_read` 取全文。
 
+## 兼容性
+
+| DSH 版本 | 状态 |
+|---|---|
+| 0.2.x（含 rc） | 支持 |
+| 0.3.x（含 rc） | 支持 |
+| 0.4.x | 未验证，`engines.dsh` 会拦住 |
+
+`engines.dsh` 写的是显式预发布分支 `>=0.2.0-0 <0.3.0 || >=0.3.0-0 <0.4.0`，不是简单的 `>=0.2.0`。
+
+原因是 node-semver 的规则：一个范围只有在某个比较符与该版本的 `major.minor.patch` 元组完全一致、且自身带预发布标签时，才放行预发布版本。`>=0.2.0` 没有任何预发布比较符，于是 `0.3.0-rc.1` 这类版本被静默排除，DSH 0.3 的插件兼容性校验会直接判定不兼容。
+
+另一个兼容点是注入方式：`systemPrompt.context` 默认会把文本当模板做 `{{变量}}` 插值，未注册的变量直接抛错。记忆正文是用户手写的 Markdown，所以插件注册时显式声明 `interpolate: false`，按字面量注入。
+
 ## 和 memory-evolve 的关系
 
 可以共存。两者工具名不同（本插件是 `memory_*`，memory-evolve 是 `memory`），记忆目录也不同。如果同时启用，建议只让其中一个注入 system prompt，避免重复占 token：

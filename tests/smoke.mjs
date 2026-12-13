@@ -153,6 +153,22 @@ check('render 在 text 为空时回退到 message', () => {
 check('快照注册名为 memory-layers:snapshot', () => {
   assert.equal(snapshot.name, 'memory-layers:snapshot')
 })
+// DSH 的 systemPrompt.context 会校验 order 必须是有限数（0.2.0 与 0.3.0 一致）
+check('快照 order 是有限数', () => {
+  assert.ok(Number.isFinite(snapshot.order), 'order 必须是有限数')
+})
+// 宿主默认把 context 文本当模板做 {{变量}} 插值，未注册变量直接抛错，
+// 记忆正文必须声明 interpolate:false 才能按字面量注入
+check('快照声明 interpolate:false', () => {
+  assert.equal(snapshot.interpolate, false)
+})
+check('记忆含 {{...}} 时输出保持字面量', () => {
+  const tricky = new MemoryStore(join(root, 'mem-tricky'))
+  tricky.replace(tricky.globalFile, '- 模板写法 {{projectName}} 不应被替换')
+  const cfg = resolveConfig({ rootDir: join(root, 'mem-tricky') })
+  const text = renderSnapshot(tricky, cfg, wsB)
+  assert.match(text, /\{\{projectName\}\}/)
+})
 check('快照 text() 能拿到工作区内容', () => {
   const text = snapshot.text({ agent: { session: { header: { cwd: wsA } } } })
   assert.match(text, /A 的架构决策/)
