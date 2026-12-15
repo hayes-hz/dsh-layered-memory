@@ -65,7 +65,7 @@ DSH desktop app → Plugins → Add plugin → Install third-party plugin, then 
 DSH 桌面应用 → 插件 → 添加插件 → 安装第三方插件，粘贴仓库地址：
 
 ```
-https://github.com/huerz/dsh-layered-memory
+https://github.com/hayes-hz/dsh-layered-memory
 ```
 
 The repository is public, so no credentials are needed. If the install fails anyway, use the local-directory option below.
@@ -89,7 +89,7 @@ The `desktop` profile is owned by the Electron app and the CLI refuses to touch 
 `desktop` profile 由 Electron 独占，CLI 会拒绝操作，必须用方式一或二。其它 profile：
 
 ```bash
-git clone https://github.com/huerz/dsh-layered-memory
+git clone https://github.com/hayes-hz/dsh-layered-memory
 cd dsh-layered-memory
 node scripts/install.mjs --profile web
 ```
