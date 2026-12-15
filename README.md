@@ -1,5 +1,43 @@
 # dsh-layered-memory
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/hayes-hz/dsh-layered-memory)](https://github.com/hayes-hz/dsh-layered-memory/releases)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4d6bfe.svg)](https://github.com/hayes-hz/dsh-layered-memory)
+
+**DeepSeek Harness 的双层记忆插件：全局 `MEMORY.md` 跨项目共享，项目 `MEMORY.md` 按工作区隔离，日志只追加，会话开始自动注入。零运行时依赖，只用 Node 内置模块。**
+
+**Layered long-term memory for DeepSeek Harness: a global `MEMORY.md`, a per-workspace `MEMORY.md`, and append-only daily logs, injected at session start. Zero runtime dependencies, Node built-ins only.**
+
+## Quick start / 快速开始
+
+DSH 桌面应用 → 插件 → 添加第三方插件 → 安装第三方插件，粘贴仓库地址即可，无需凭据：
+
+```text
+https://github.com/hayes-hz/dsh-layered-memory
+```
+
+装完完全退出 DSH 再重开，新开会话让模型调用 `memory_read` 即验证完成。命令行 profile（`web` / `tui`）：
+
+```bash
+git clone https://github.com/hayes-hz/dsh-layered-memory
+cd dsh-layered-memory && node scripts/install.mjs --profile web
+```
+
+```mermaid
+flowchart TD
+    A["会话启动 systemPrompt.context"] --> B["全局 MEMORY.md：跨项目偏好与环境"]
+    A --> C["项目 MEMORY.md：当前工作区决策与踩坑"]
+    A --> D["日期日志 YYYY-MM-DD.md：只追加"]
+    B --> E["渲染成一段快照注入；文本不变时不重复追加，保持 prompt 缓存"]
+    C --> E
+    D --> E
+    E --> F["memory_read / memory_write / memory_search"]
+```
+
+> 没有 WebUI 也没有截图，因为记忆全部是本地 Markdown 文件，可以直接 `cat`、`git diff` 和备份。下面保留原有中英双语详细说明。
+
+
 Layered long-term memory for DeepSeek Harness: a global `MEMORY.md`, a per-workspace `MEMORY.md`, and append-only daily logs, injected at session start so the model does not have to go looking for them.
 
 DeepSeek Harness 的双层记忆插件。全局记忆跨项目共享，项目记忆按工作区隔离，会话一开始就自动注入，不用模型自己去翻文件。
