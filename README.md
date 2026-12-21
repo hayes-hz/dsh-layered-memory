@@ -1,6 +1,6 @@
 # dsh-layered-memory
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/hayes-hz/dsh-layered-memory)](https://github.com/hayes-hz/dsh-layered-memory/releases)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4d6bfe.svg)](https://github.com/hayes-hz/dsh-layered-memory)
@@ -300,8 +300,8 @@ The smoke test drives a fake ctx to cover storage, snapshot rendering, tool cont
 
 ## License and data / 许可与数据
 
-Code is released under the MIT license, see [LICENSE](LICENSE).
-代码以 MIT 许可发布，详见 [LICENSE](LICENSE)。
+Code is released under the MITNC-1.0 license, see [LICENSE](LICENSE).
+代码以 MITNC-1.0 许可发布，详见 [LICENSE](LICENSE)。
 
 The plugin makes no network requests, uploads nothing and collects nothing. All memory lives in Markdown files on your machine. Read scope, write scope and path boundaries are documented in [PRIVACY.md](PRIVACY.md).
 插件不联网、不上传、不收集任何数据，所有记忆都是你本机的 Markdown 文件。读取范围、写入范围与路径边界写在 [PRIVACY.md](PRIVACY.md) 里。
